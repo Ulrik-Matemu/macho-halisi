@@ -425,7 +425,7 @@ const coreDestinations: Destination[] = [
         alt: "A safari vehicle crossing Tarangire's golden grassland",
       },
       {
-        url: "/media/tarangire/ashy_starling.jpg",
+        url: "/media/tarangire/ashy-starling.jpg",
         alt: "Acacia-studded plains of Tarangire at dusk",
       },
       {
