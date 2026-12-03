@@ -33,6 +33,8 @@ id "$WEB_USER" >/dev/null 2>&1 || die "user $WEB_USER does not exist (run the pr
 [ -f /etc/systemd/system/$SERVICE.service ] || die "$SERVICE.service is not installed"
 
 REL=$RELEASES/$TAG
+# A failed build must not leave a half-built directory behind.
+trap 'rm -rf "$REL.partial"' EXIT
 PREV=""
 [ -L "$CURRENT" ] && PREV="$(readlink -f "$CURRENT")"
 
@@ -83,17 +85,18 @@ fi
 
 health_ok() {
   # Up, serving the homepage and the list page, AND really the release we just
-  # activated (Next stamps data-dpl-id on <html> because deploymentId is set).
+  # activated (Next stamps data-dpl-id on <html>; dots in the tag become underscores, see next.config.ts).
   # (Capture first: `curl | grep -q` can fail under pipefail when grep exits early.)
   local body
   body="$(curl -fsS -m 15 "$WEB_URL/" 2>/dev/null)" || return 1
-  grep -q "data-dpl-id=\"$1\"" <<<"$body" || return 1
+  grep -q "data-dpl-id=\"${1//[^A-Za-z0-9_-]/_}\"" <<<"$body" || return 1
   curl -fsS -m 15 -o /dev/null "$WEB_URL/itineraries" || return 1
 }
 
 activate() {
   ln -sfn "$1" "$BASE/current.new"
   mv -T "$BASE/current.new" "$CURRENT"
+  systemctl enable "$SERVICE" >/dev/null 2>&1
   systemctl restart "$SERVICE"
 }
 

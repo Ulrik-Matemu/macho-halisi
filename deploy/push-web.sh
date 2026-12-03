@@ -29,6 +29,7 @@ echo "→ Exporting $TAG"
 git archive "$TAG" | tar -x -C "$TMP"
 
 echo "→ Uploading to $HOST:/tmp/macho-web-release/$TAG"
+ssh "$HOST" "mkdir -p /tmp/macho-web-release/$TAG"
 rsync -az --delete "$TMP"/ "$HOST":/tmp/macho-web-release/"$TAG"/
 
 echo "→ Building and activating on the server (sudo password for webdev)"

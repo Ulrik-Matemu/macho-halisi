@@ -41,7 +41,9 @@ const nextConfig: NextConfig = {
   // opened on a previous release detect the mismatch and do a full reload
   // instead of failing on chunks/Server Functions that no longer exist.
   // Unset in dev and on Vercel, which supplies its own deployment id.
-  deploymentId: process.env.DEPLOYMENT_VERSION || undefined,
+  // Next.js only accepts letters, digits, "-" and "_", so a tag like v1.0.1 is
+  // stamped as v1_0_1 (deploy-web.sh's health check uses the same rule).
+  deploymentId: process.env.DEPLOYMENT_VERSION?.replace(/[^A-Za-z0-9_-]/g, "_") || undefined,
   // Don't advertise the framework in an X-Powered-By header.
   poweredByHeader: false,
   images: {
