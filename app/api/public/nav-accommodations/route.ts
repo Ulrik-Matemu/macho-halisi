@@ -7,7 +7,16 @@ import { getPublishedAccommodations } from "@/lib/public/api";
 // is already cached (5 min, ACCOMMODATIONS_TAG), so opening the menu doesn't
 // hit the backend each time.
 export async function GET() {
-  const { data, degraded } = await getPublishedAccommodations({ limit: 50 });
+  // The public fetcher throws when the backend is down. This route is called
+  // from the client-side menu (not ISR), so answer with an empty, uncached
+  // "degraded" list and let the menu retry on the next open.
+  let data: Awaited<ReturnType<typeof getPublishedAccommodations>>["data"] = [];
+  let degraded = false;
+  try {
+    ({ data } = await getPublishedAccommodations({ limit: 50 }));
+  } catch {
+    degraded = true;
+  }
 
   return NextResponse.json(
     {

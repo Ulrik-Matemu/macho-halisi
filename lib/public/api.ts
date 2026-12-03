@@ -16,42 +16,62 @@ export const ITINERARIES_TAG = "itineraries";
 // Same mechanism as ITINERARIES_TAG, for the accommodations catalog.
 export const ACCOMMODATIONS_TAG = "accommodations";
 
-const EMPTY_RESULT: PublicPaginatedItineraries = {
-  status: "ok",
-  data: [],
-  pagination: { page: 1, limit: 12, total: 0, totalPages: 1 },
-};
+// The public list endpoints reject `limit` > 50 with HTTP 400 (see
+// public.schemas.ts in the backend). Several callers ask for 100; clamp here
+// so one place enforces the contract. Before outages became exceptions, that
+// 400 was swallowed and those callers silently received an empty list.
+const MAX_PUBLIC_LIMIT = 50;
 
+/**
+ * Thrown when the backend can't give a trustworthy answer (unreachable,
+ * timed out, or a non-404 error status).
+ *
+ * This is deliberately an exception, not an "empty" result. Public pages are
+ * ISR-cached: a page that renders successfully with `[]` (or a 404 for a
+ * valid slug) is stored as the new good copy and served for the whole
+ * revalidate window, so a short outage would overwrite good content with an
+ * empty page. When a revalidation render throws, Next.js keeps serving the
+ * last successful copy and retries on the next request instead.
+ */
+export class PublicApiUnavailableError extends Error {
+  constructor(path: string, reason: string) {
+    super(`Public API unavailable: ${path} (${reason})`);
+    this.name = "PublicApiUnavailableError";
+  }
+}
+
+/**
+ * Returns the parsed body, or `null` only for a genuine HTTP 404 ("this slug
+ * does not exist"). Every other failure throws PublicApiUnavailableError.
+ */
 async function publicFetch<T>(path: string, tag: string = ITINERARIES_TAG): Promise<T | null> {
   const url = `${getExpressApiUrl()}${path}`;
 
+  let res: Response;
   try {
-    const res = await fetch(url, {
+    res = await fetch(url, {
       next: { revalidate: 300, tags: [tag] },
-      // The backend runs on a free-tier host that cold-starts after idle
-      // (30-50s in practice) — without a bound, a visitor's very first
-      // request would hang the whole page render for that long. 8s is
-      // comfortably longer than a warm response but short enough that a
-      // cold backend degrades to an empty/skeleton state instead of
-      // blocking first paint.
+      // Bound the wait so a hung backend fails fast instead of stalling the
+      // render for as long as the connection stays open.
       signal: AbortSignal.timeout(8000),
     });
-
-    if (!res.ok) {
-      if (res.status !== 404) {
-        console.error(`Public API request failed: ${path} -> HTTP ${res.status}`);
-      }
-      return null;
-    }
-
-    return (await res.json()) as T;
   } catch (err) {
-    // The backend being unreachable (or the 8s timeout above firing) should
-    // degrade the marketing site to an empty state, not crash the page —
-    // this is public, unauthenticated content with no user-specific
-    // consequence to a soft failure here.
+    const reason = err instanceof Error ? err.name : "network error";
     console.error(`Public API request errored: ${path}`, err);
-    return null;
+    throw new PublicApiUnavailableError(path, reason);
+  }
+
+  if (res.status === 404) return null;
+
+  if (!res.ok) {
+    console.error(`Public API request failed: ${path} -> HTTP ${res.status}`);
+    throw new PublicApiUnavailableError(path, `HTTP ${res.status}`);
+  }
+
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new PublicApiUnavailableError(path, "invalid JSON");
   }
 }
 
@@ -60,24 +80,16 @@ export async function getPublishedItineraries(
 ): Promise<PublicPaginatedItineraries> {
   const search = new URLSearchParams();
   if (params.page) search.set("page", String(params.page));
-  if (params.limit) search.set("limit", String(params.limit));
+  if (params.limit) search.set("limit", String(Math.min(params.limit, MAX_PUBLIC_LIMIT)));
   const qs = search.toString();
 
   const data = await publicFetch<PublicPaginatedItineraries>(
     `/public/itineraries${qs ? `?${qs}` : ""}`
   );
 
-  if (data) return data;
-
-  // `degraded` distinguishes "the backend didn't answer" from "it answered
-  // and there's genuinely nothing published yet" — callers like
-  // FeaturedItineraries show different copy for each rather than treating
-  // an outage as if the catalog were simply empty.
-  return {
-    ...EMPTY_RESULT,
-    pagination: { ...EMPTY_RESULT.pagination, limit: params.limit ?? 12 },
-    degraded: true,
-  };
+  // A list endpoint never 404s; null here would mean an unexpected response.
+  if (!data) throw new PublicApiUnavailableError("/public/itineraries", "empty response");
+  return data;
 }
 
 export async function getItineraryBySlug(slug: string): Promise<PublicItineraryDetail | null> {
@@ -87,18 +99,12 @@ export async function getItineraryBySlug(slug: string): Promise<PublicItineraryD
   return data?.itinerary ?? null;
 }
 
-const EMPTY_ACCOMMODATIONS: PublicPaginatedAccommodations = {
-  status: "ok",
-  data: [],
-  pagination: { page: 1, limit: 12, total: 0, totalPages: 1 },
-};
-
 export async function getPublishedAccommodations(
   params: { page?: number; limit?: number } = {}
 ): Promise<PublicPaginatedAccommodations> {
   const search = new URLSearchParams();
   if (params.page) search.set("page", String(params.page));
-  if (params.limit) search.set("limit", String(params.limit));
+  if (params.limit) search.set("limit", String(Math.min(params.limit, MAX_PUBLIC_LIMIT)));
   const qs = search.toString();
 
   const data = await publicFetch<PublicPaginatedAccommodations>(
@@ -106,13 +112,8 @@ export async function getPublishedAccommodations(
     ACCOMMODATIONS_TAG
   );
 
-  if (data) return data;
-
-  return {
-    ...EMPTY_ACCOMMODATIONS,
-    pagination: { ...EMPTY_ACCOMMODATIONS.pagination, limit: params.limit ?? 12 },
-    degraded: true,
-  };
+  if (!data) throw new PublicApiUnavailableError("/public/accommodations", "empty response");
+  return data;
 }
 
 export async function getAccommodationBySlug(slug: string): Promise<PublicAccommodationDetail | null> {
