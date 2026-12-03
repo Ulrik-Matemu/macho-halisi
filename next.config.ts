@@ -37,6 +37,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Release identifier (the git tag) set by deploy/deploy-web.sh. Browser tabs
+  // opened on a previous release detect the mismatch and do a full reload
+  // instead of failing on chunks/Server Functions that no longer exist.
+  // Unset in dev and on Vercel, which supplies its own deployment id.
+  deploymentId: process.env.DEPLOYMENT_VERSION || undefined,
   // Don't advertise the framework in an X-Powered-By header.
   poweredByHeader: false,
   images: {
