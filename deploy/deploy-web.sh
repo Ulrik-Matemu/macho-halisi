@@ -68,7 +68,9 @@ build_release() {
     cd "$1"
     set -a; . "$2"; set +a
     export NODE_OPTIONS=--max-old-space-size=4096
-    npm ci --no-audit --no-fund
+    # web.env sets NODE_ENV=production, which would make npm skip devDependencies,
+    # but the build needs them (Tailwind/PostCSS, TypeScript). Keep them installed.
+    npm ci --include=dev --no-audit --no-fund
     npm run build
   ' _ "$REL.partial" "$ENV_FILE"
 
