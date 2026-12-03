@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { geolocation, ipAddress } from "@vercel/functions";
+import { getClientIp, getGeo } from "./geo";
 
-// Server-side enrichment for analytics and enquiries: geo from Vercel's
-// edge headers (null in local dev), a coarse UA breakdown, and a visitor
+// Server-side enrichment for analytics and enquiries: geo from CDN headers or
+// a local GeoLite2 database (see geo.ts; null when unavailable), a coarse UA breakdown, and a visitor
 // hash that rotates daily. The raw IP is never stored — it is an input to
 // that hash, and is passed to the backend only for enquiry rate limiting.
 
@@ -55,14 +55,14 @@ function dailySalt(): string {
 
 export function getVisitorContext(request: Request): VisitorContext {
   const ua = request.headers.get("user-agent") ?? "";
-  const geo = geolocation(request);
-  const ip = ipAddress(request) ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ip = getClientIp(request.headers);
+  const geo = getGeo(request.headers, ip);
   const host = request.headers.get("host") ?? "";
 
   return {
-    country: geo.country?.toUpperCase() ?? null,
-    region: geo.countryRegion ?? null,
-    city: geo.city ?? null,
+    country: geo.country,
+    region: geo.region,
+    city: geo.city,
     device: parseDevice(ua),
     browser: parseBrowser(ua),
     os: parseOs(ua),
