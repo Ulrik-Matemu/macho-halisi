@@ -1,0 +1,26 @@
+[Unit]
+Description=Macho Halisi website (Next.js)
+After=network.target macho-halisi-api.service
+
+[Service]
+Type=simple
+User=machohalisi-web
+Group=machohalisi-web
+WorkingDirectory=/opt/macho-halisi-web/current
+EnvironmentFile=/etc/macho-halisi/web.env
+Environment=NODE_ENV=production MALLOC_ARENA_MAX=2
+# Loopback only: Caddy is the single public entrance.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=3
+MemoryMax=3G
+# Hardening. .next/cache (ISR + image cache) lives inside the release directory,
+# hence the ReadWritePaths entry.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/macho-halisi-web
+
+[Install]
+WantedBy=multi-user.target
