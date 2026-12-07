@@ -5,6 +5,7 @@ import { AvailabilityStatus, ItineraryDetail } from "@/lib/itineraries/types";
 import { DollarSign, Compass } from "lucide-react";
 import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import Switch from "@/components/dashboard/ui/Switch";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 interface OverviewTabProps {
   data: Partial<ItineraryDetail>;
@@ -42,7 +43,7 @@ export default function OverviewTab({ data, onChange, disabled = false }: Overvi
           )}
         </Field>
 
-        <Field label="URL slug" hint="Used in the public URL: /itineraries/[slug]. Auto-generated on creation.">
+        <Field label="URL slug" hint="Used in the public URL: /itineraries/[slug]. Auto-generated on creation." tip="url-slug" tourId="itinerary-slug">
           {({ id, describedBy }) => (
             <input
               id={id}
@@ -98,7 +99,7 @@ export default function OverviewTab({ data, onChange, disabled = false }: Overvi
             )}
           </Field>
 
-          <Field label="Booking availability">
+          <Field label="Booking availability" tip="booking-availability" tourId="itinerary-booking-availability">
             {({ id }) => (
               <select
                 id={id}
@@ -116,8 +117,9 @@ export default function OverviewTab({ data, onChange, disabled = false }: Overvi
           </Field>
         </div>
 
-        <div className="pt-4 space-y-4" style={{ borderTop: "1px solid var(--dash-border)" }}>
+        <div className="pt-4 space-y-4" style={{ borderTop: "1px solid var(--dash-border)" }} {...anchor("itinerary-price-on-request")}>
           <Switch
+            tip="price-on-request"
             checked={priceOnRequest}
             disabled={disabled}
             label="Price on request"

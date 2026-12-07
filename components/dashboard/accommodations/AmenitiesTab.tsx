@@ -40,7 +40,7 @@ export default function AmenitiesTab({ data, onChange, disabled = false }: Ameni
         )}
       </Field>
 
-      <Field label="Amenities" hint="Type an amenity and press Enter — e.g. Wi-Fi, Pool, En-suite bathroom, Full board.">
+      <Field label="Amenities" hint="Type an amenity and press Enter — e.g. Wi-Fi, Pool, En-suite bathroom, Full board." tourId="accommodation-amenities">
         {() => (
           <div className="mt-1 flex items-start gap-2">
             <ListChecks className="w-4 h-4 mt-2 shrink-0" style={{ color: "var(--dash-text-subtle)" }} />

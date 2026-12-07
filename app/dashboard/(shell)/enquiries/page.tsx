@@ -41,6 +41,7 @@ import type { ExportAction } from "@/lib/dashboard/export/download";
 import { EMAIL_STATUS_LABELS, ENQUIRY_STATUSES, type EmailStatus, type Enquiry, type EnquiryStats, type EnquiryStatus } from "@/lib/enquiries/types";
 import { formatEnquiryRef } from "@/lib/enquiries/submit";
 import { countryFlag, countryName, formatDateTime, formatRelative } from "@/lib/dashboard/format";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 const STATUS_BADGE: Record<EnquiryStatus, string> = {
   NEW: "dash-badge--draft",
@@ -393,7 +394,7 @@ function EnquiryDetail({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2" style={{ borderTop: "1px solid var(--dash-border)" }}>
-            <Field label="Status">
+            <Field label="Status" tip="enquiry-status">
               {({ id }) => (
                 <select id={id} value={status} onChange={(e) => setStatus(e.target.value as EnquiryStatus)} className={inputClass} style={inputStyle}>
                   {ENQUIRY_STATUSES.map((s) => (
@@ -405,7 +406,7 @@ function EnquiryDetail({
               )}
             </Field>
             <div className="sm:col-span-2">
-              <Field label="Staff notes" hint="Internal only — never shown to the guest.">
+              <Field label="Staff notes" hint="Internal only — never shown to the guest." tip="enquiry-notes">
                 {({ id }) => (
                   <textarea id={id} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} style={inputStyle} placeholder="Call summary, proposal sent, follow-up date…" />
                 )}
@@ -644,6 +645,7 @@ function EnquiriesInbox() {
     {
       key: "email",
       header: "Email alert",
+      tip: "enquiry-email-alert",
       render: (e) => (
         <span title={e.emailError ?? undefined}>
           <EmailStatusBadge status={e.emailStatus} />
@@ -656,14 +658,14 @@ function EnquiriesInbox() {
       align: "right",
       render: (e) => (
         <span className="inline-flex items-center justify-end">
-          <IconButton label={`Open enquiry from ${e.name}`} onClick={() => setOpenId(e.id)}>
+          <IconButton label={`Open enquiry from ${e.name}`} onClick={() => setOpenId(e.id)} {...anchor("enquiries-row-open")}>
             <Eye className="w-4 h-4" />
           </IconButton>
           <Menu
             label={`Actions for ${e.name}`}
             items={rowMenu(e)}
             renderTrigger={(t) => (
-              <IconButton label={`More actions for ${e.name}`} {...t}>
+              <IconButton label={`More actions for ${e.name}`} {...t} {...anchor("enquiries-row-menu")}>
                 <MoreHorizontal className="w-4 h-4" />
               </IconButton>
             )}
@@ -686,6 +688,7 @@ function EnquiriesInbox() {
             variant="secondary"
             size="sm"
             icon={<Download className="w-4 h-4" />}
+            {...anchor("enquiries-export")}
             onClick={() => setExportScope({ status: filter === "ALL" ? undefined : filter, q: debouncedQuery || undefined, label: viewLabel() })}
           >
             Export
@@ -694,10 +697,10 @@ function EnquiriesInbox() {
       />
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" {...anchor("enquiries-filter")}>
           <Segmented label="Filter by status" options={filterOptions} value={filter} onChange={changeFilter} />
         </div>
-        <label className="relative block lg:w-72">
+        <label className="relative block lg:w-72" {...anchor("enquiries-search")}>
           <span className="sr-only">Search enquiries</span>
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--dash-text-subtle)" }} aria-hidden="true" />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, email or phone" className={`${inputClass} pl-9`} style={inputStyle} />
@@ -705,6 +708,7 @@ function EnquiriesInbox() {
       </div>
 
       {((stats?.emailByStatus?.FAILED ?? 0) > 0 || failedOnly) && (
+        <div {...anchor("enquiries-failed-banner")}>
         <InlineMessage tone="error">
           {stats?.emailByStatus?.FAILED ?? 0} enquiry alert email{stats?.emailByStatus?.FAILED === 1 ? "" : "s"} failed to send.{" "}
           <button
@@ -718,6 +722,7 @@ function EnquiriesInbox() {
             {failedOnly ? "Show all enquiries" : "Show only these"}
           </button>
         </InlineMessage>
+        </div>
       )}
       {error && <InlineMessage tone="error">{error}</InlineMessage>}
       {notice && <InlineMessage tone="success">{notice}</InlineMessage>}
@@ -777,6 +782,7 @@ function EnquiriesInbox() {
         />
       ) : (
         <div className="space-y-4">
+          <div {...anchor("enquiries-table")}>
           <DataTable
             caption="Enquiries"
             columns={columns}
@@ -827,7 +833,7 @@ function EnquiriesInbox() {
                     label={`Actions for ${e.name}`}
                     items={rowMenu(e)}
                     renderTrigger={(t) => (
-                      <IconButton label={`More actions for ${e.name}`} {...t}>
+                      <IconButton label={`More actions for ${e.name}`} {...t} {...anchor("enquiries-row-menu")}>
                         <MoreHorizontal className="w-4 h-4" />
                       </IconButton>
                     )}
@@ -836,9 +842,10 @@ function EnquiriesInbox() {
               </div>
             )}
           />
+          </div>
 
           {totalPages > 1 && (
-            <nav aria-label="Enquiries pagination" className="flex items-center justify-end gap-3 text-sm" style={{ color: "var(--dash-text-subtle)" }}>
+            <nav aria-label="Enquiries pagination" {...anchor("enquiries-pagination")} className="flex items-center justify-end gap-3 text-sm" style={{ color: "var(--dash-text-subtle)" }}>
               <IconButton label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
                 <ChevronLeft className="w-4 h-4" />
               </IconButton>

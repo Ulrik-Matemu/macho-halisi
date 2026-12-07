@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { AuthUser } from "@/lib/auth/types";
 import { NAV_ITEMS, NavItem, isNavItemActive } from "@/lib/dashboard/nav";
 import UserMenu from "./UserMenu";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -48,7 +49,7 @@ function useBadgeCounts(user: AuthUser): BadgeCounts {
 function NavLinks({ user, badges, onNavigate }: { user: AuthUser; badges: BadgeCounts; onNavigate?: () => void }) {
   const pathname = usePathname() || "";
   return (
-    <nav aria-label="Dashboard" className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
+    <nav aria-label="Dashboard" className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto" {...anchor("sidebar-nav")}>
       {NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(user.role)).map((item) => {
         const active = isNavItemActive(item, pathname);
         const Icon = item.icon;
@@ -58,6 +59,7 @@ function NavLinks({ user, badges, onNavigate }: { user: AuthUser; badges: BadgeC
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
+            {...anchor(item.tour)}
             className="dash-focusable flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors min-h-[44px]"
             style={{
               color: active ? "var(--dash-text)" : "var(--dash-text-muted)",
@@ -200,7 +202,7 @@ export default function Sidebar({ user, mobileOpen, onCloseMobile }: SidebarProp
             </div>
             <NavLinks user={user} badges={badges} onNavigate={onCloseMobile} />
             <div className="p-3 shrink-0" style={{ borderTop: "1px solid var(--dash-border)" }}>
-              <UserMenu user={user} />
+              <UserMenu user={user} onBeforeHelp={onCloseMobile} />
             </div>
           </div>
         </div>

@@ -27,6 +27,7 @@ import { SkeletonRows } from "@/components/dashboard/ui/Skeleton";
 import EmptyState from "@/components/dashboard/ui/EmptyState";
 import DataTable, { Column } from "@/components/dashboard/ui/DataTable";
 import { formatShortDate } from "@/lib/dashboard/format";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 type ConfirmType = "deactivate" | "reactivate" | "resetMfa";
 
@@ -218,11 +219,12 @@ export default function UsersManagementPage() {
     {
       key: "role",
       header: "Role",
+      tip: "user-role",
       render: (u) => {
         const isSelf = user.id === u.id;
         const rowBusy = actionLoading === u.id;
         return (
-          <div className="space-y-1">
+          <div className="space-y-1" {...anchor("users-role")}>
             <label className="sr-only" htmlFor={`role-${u.id}`}>
               Role for {u.email}
             </label>
@@ -251,6 +253,7 @@ export default function UsersManagementPage() {
     {
       key: "mfa",
       header: "MFA",
+      tip: "user-mfa",
       render: (u) =>
         u.mfaEnabled ? (
           <span className="flex items-center gap-1 text-sm" style={{ color: "var(--dash-status-published)" }}>
@@ -279,7 +282,7 @@ export default function UsersManagementPage() {
       render: (u) => {
         const isSelf = user.id === u.id;
         return (
-          <div className="flex items-center justify-end gap-1">
+          <div className="flex items-center justify-end gap-1" {...anchor("users-row-actions")}>
             <IconButton
               label="Reset password"
               tone="info"
@@ -317,7 +320,7 @@ export default function UsersManagementPage() {
         title="User management"
         description="Manage staff accounts, roles, and two-factor authentication."
         actions={
-          <Button variant="primary" icon={<UserPlus className="w-4 h-4" />} onClick={() => setCreateOpen((v) => !v)}>
+          <Button variant="primary" icon={<UserPlus className="w-4 h-4" />} onClick={() => setCreateOpen((v) => !v)} {...anchor("users-new")}>
             New user
           </Button>
         }
@@ -341,7 +344,7 @@ export default function UsersManagementPage() {
                 />
               )}
             </Field>
-            <Field label="Temporary password">
+            <Field label="Temporary password" tip="user-temp-password">
               {({ id }) => (
                 <input
                   id={id}
@@ -395,6 +398,7 @@ export default function UsersManagementPage() {
         <EmptyState icon={UserCog} title="No users found" />
       ) : (
         <div className="space-y-4">
+          <div {...anchor("users-table")}>
           <DataTable
             caption="Users"
             columns={columns}
@@ -418,7 +422,7 @@ export default function UsersManagementPage() {
                   <span className="text-xs" style={{ color: "var(--dash-text-subtle)" }}>
                     {formatShortDate(u.createdAt)}
                   </span>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1" {...anchor("users-row-actions")}>
                     <IconButton
                       label="Reset password"
                       tone="info"
@@ -444,6 +448,7 @@ export default function UsersManagementPage() {
               </div>
             )}
           />
+          </div>
 
           {totalPages > 1 && (
             <nav aria-label="Users pagination" className="flex items-center justify-end gap-3 text-sm" style={{ color: "var(--dash-text-subtle)" }}>

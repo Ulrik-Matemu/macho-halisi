@@ -7,6 +7,8 @@ import { MapPin, Plus, Check, Search, Loader2, ExternalLink } from "lucide-react
 import Button from "@/components/dashboard/ui/Button";
 import { InlineMessage } from "@/components/dashboard/ui/Toast";
 import { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
+import { anchor } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 interface DestinationsTabProps {
   selectedIds: string[];
@@ -100,8 +102,9 @@ export default function DestinationsTab({ selectedIds = [], onChange, disabled =
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <Link href="/dashboard/destinations" target="_blank">
+        <div className="flex items-center gap-1 self-start sm:self-auto" {...anchor("itinerary-destinations-actions")}>
+          <InfoTip id="destination-names" />
+          <Link href="/dashboard/destinations" target="_blank" className="ml-1">
             <Button variant="secondary" size="sm" icon={<ExternalLink className="w-3.5 h-3.5" />}>
               Manage coordinates
             </Button>
@@ -183,7 +186,7 @@ export default function DestinationsTab({ selectedIds = [], onChange, disabled =
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" role="group" aria-label="Available destinations">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" role="group" aria-label="Available destinations" {...anchor("itinerary-destinations-grid")}>
             {filtered.map((dest) => {
               const isSelected = selectedIds.includes(dest.id);
               return (

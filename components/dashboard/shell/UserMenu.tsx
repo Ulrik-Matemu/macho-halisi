@@ -2,11 +2,15 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronUp, LogOut, ShieldCheck, User as UserIcon, Loader2 } from "lucide-react";
+import { ChevronUp, CircleHelp, LogOut, ShieldCheck, User as UserIcon, Loader2 } from "lucide-react";
+import { anchor } from "@/lib/dashboard/help/targets";
+import { useHelpOptional } from "@/components/dashboard/help/help-context";
 import { AuthUser } from "@/lib/auth/types";
 
-export default function UserMenu({ user }: { user: AuthUser }) {
+/** `onBeforeHelp` lets the mobile drawer close itself before the Help Center opens over it. */
+export default function UserMenu({ user, onBeforeHelp }: { user: AuthUser; onBeforeHelp?: () => void }) {
   const router = useRouter();
+  const help = useHelpOptional();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -40,7 +44,7 @@ export default function UserMenu({ user }: { user: AuthUser }) {
   };
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} {...anchor("user-menu")}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -79,6 +83,24 @@ export default function UserMenu({ user }: { user: AuthUser }) {
             <ShieldCheck className="w-3.5 h-3.5" style={{ color: "var(--dash-accent)" }} />
             <span style={{ color: "var(--dash-text-muted)" }}>Two-factor authentication enforced</span>
           </div>
+          {help && (
+            <button
+              role="menuitem"
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onBeforeHelp?.();
+                help.openHelp();
+              }}
+              className="dash-focusable w-full flex items-center gap-2.5 px-3.5 py-3 text-sm text-left transition-colors"
+              style={{ color: "var(--dash-text)", borderBottom: "1px solid var(--dash-border)" }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dash-surface-3)")}
+              onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+            >
+              <CircleHelp className="w-4 h-4" />
+              <span>Help &amp; tours</span>
+            </button>
+          )}
           <button
             role="menuitem"
             type="button"

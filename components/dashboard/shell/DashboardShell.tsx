@@ -7,6 +7,7 @@ import { BreadcrumbProvider, useBreadcrumbLabel } from "@/lib/dashboard/breadcru
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import SkipLink from "./SkipLink";
+import HelpProvider from "@/components/dashboard/help/HelpProvider";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -23,18 +24,20 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen" style={{ background: "var(--dash-bg)" }}>
-      <SkipLink />
-      <Sidebar user={user} mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar onOpenMobileNav={() => setMobileNavOpen(true)} trailingLabel={trailingLabel} />
-        <main id="main-content" className="flex-1 min-w-0">
-          <div className="mx-auto w-full px-4 sm:px-6 py-8" style={{ maxWidth: "var(--dash-content)" }}>
-            {children}
-          </div>
-        </main>
+    <HelpProvider user={user}>
+      <div className="flex min-h-screen" style={{ background: "var(--dash-bg)" }}>
+        <SkipLink />
+        <Sidebar user={user} mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
+        <div className="flex-1 min-w-0 flex flex-col">
+          <TopBar onOpenMobileNav={() => setMobileNavOpen(true)} trailingLabel={trailingLabel} />
+          <main id="main-content" className="flex-1 min-w-0">
+            <div className="mx-auto w-full px-4 sm:px-6 py-8" style={{ maxWidth: "var(--dash-content)" }}>
+              {children}
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </HelpProvider>
   );
 }
 

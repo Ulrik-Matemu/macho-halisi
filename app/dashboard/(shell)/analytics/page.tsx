@@ -33,6 +33,7 @@ import {
   formatNumber,
   formatPercent,
 } from "@/lib/dashboard/format";
+import { anchor, type TourTarget } from "@/lib/dashboard/help/targets";
 
 // Mapbox is heavy — load it only when the page actually renders the map.
 const VisitorMap = dynamic(() => import("@/components/dashboard/charts/VisitorMap"), { ssr: false });
@@ -63,6 +64,7 @@ function BreakdownPanel({
   textLabel = (l) => l,
   valueHeader,
   secondaryHeader,
+  tourId,
 }: {
   /** Key under which this panel's chart type is remembered (and read by exports). */
   chartId: string;
@@ -75,6 +77,7 @@ function BreakdownPanel({
   textLabel?: (label: string) => string;
   valueHeader?: (dim: BreakdownDimension) => string;
   secondaryHeader?: (dim: BreakdownDimension) => string | undefined;
+  tourId?: TourTarget;
 }) {
   const [dim, setDim] = useState<BreakdownDimension>(tabs[0].key);
   const [chosen, setChartType] = useChartType(chartId, "bar", chartTypes);
@@ -84,6 +87,7 @@ function BreakdownPanel({
   return (
     <Panel
       title={title}
+      tourId={tourId}
       actions={
         tabs.length > 1 ? (
           <Segmented label={`${title} view`} options={tabs} value={dim} onChange={setDim} />
@@ -177,7 +181,7 @@ function EnquiryFunnel({ range, enquiries }: { range: RangeKey; enquiries?: numb
   const pct = (n: number) => (opens ? ` · ${formatPercent(n / opens, 0)}` : "");
 
   return (
-    <Panel title="Enquiry funnel" subtitle="Sessions reaching each stage of the enquiry forms.">
+    <Panel title="Enquiry funnel" subtitle="Sessions reaching each stage of the enquiry forms." tourId="analytics-funnel">
       {loading && !data ? (
         <Skeleton className="h-32 w-full" />
       ) : (
@@ -209,6 +213,7 @@ function Realtime() {
   return (
     <Panel
       title="Right now"
+      tourId="analytics-realtime"
       subtitle={`Sessions active in the last ${data?.windowMinutes ?? 5} minutes. Refreshes every 30s.`}
       actions={
         <span className="inline-flex items-center gap-1.5 text-sm dash-code" style={{ color: "var(--dash-text)" }}>
@@ -247,11 +252,13 @@ function AnalyticsDashboard() {
         description="Cookieless traffic analytics for the public site. Dashboard visits are never counted."
         actions={
           <>
-            <Segmented label="Time range" options={RANGE_OPTIONS} value={range} onChange={setRange} />
+            <span {...anchor("analytics-range")}>
+              <Segmented label="Time range" options={RANGE_OPTIONS} value={range} onChange={setRange} />
+            </span>
             <Button variant="ghost" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={reloadAll}>
               Refresh
             </Button>
-            <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={() => setExporting(true)}>
+            <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={() => setExporting(true)} {...anchor("analytics-export")}>
               Export
             </Button>
           </>
@@ -260,27 +267,33 @@ function AnalyticsDashboard() {
 
       {overview.error && <InlineMessage tone="error">{overview.error}</InlineMessage>}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" {...anchor("analytics-kpis")}>
         {!cur ? (
           Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-[92px] w-full rounded-xl" />)
         ) : (
           <>
-            <KpiTile label="Unique visitors" value={formatNumber(cur.visitors)} current={cur.visitors} previous={prev?.visitors} />
-            <KpiTile label="Pageviews" value={formatNumber(cur.pageviews)} current={cur.pageviews} previous={prev?.pageviews} />
-            <KpiTile label="Sessions" value={formatNumber(cur.sessions)} current={cur.sessions} previous={prev?.sessions} />
-            <KpiTile label="Bounce rate" value={formatPercent(cur.bounceRate, 0)} current={cur.bounceRate} previous={prev?.bounceRate} invert />
-            <KpiTile label="Avg. session" value={formatDuration(cur.avgSessionSeconds)} current={cur.avgSessionSeconds} previous={prev?.avgSessionSeconds} />
-            <KpiTile label="Pages / session" value={cur.pagesPerSession.toFixed(1)} current={cur.pagesPerSession} previous={prev?.pagesPerSession} />
-            <KpiTile label="Enquiries" value={formatNumber(cur.enquiries)} current={cur.enquiries} previous={prev?.enquiries} />
-            <KpiTile label="Enquiry conversion" value={formatPercent(cur.conversionRate)} current={cur.conversionRate} previous={prev?.conversionRate} />
+            <KpiTile tip="kpi-visitors" label="Unique visitors" value={formatNumber(cur.visitors)} current={cur.visitors} previous={prev?.visitors} />
+            <KpiTile tip="kpi-pageviews" label="Pageviews" value={formatNumber(cur.pageviews)} current={cur.pageviews} previous={prev?.pageviews} />
+            <KpiTile tip="kpi-sessions" label="Sessions" value={formatNumber(cur.sessions)} current={cur.sessions} previous={prev?.sessions} />
+            <KpiTile tip="kpi-bounce" label="Bounce rate" value={formatPercent(cur.bounceRate, 0)} current={cur.bounceRate} previous={prev?.bounceRate} invert />
+            <KpiTile tip="kpi-avg-session" label="Avg. session" value={formatDuration(cur.avgSessionSeconds)} current={cur.avgSessionSeconds} previous={prev?.avgSessionSeconds} />
+            <KpiTile tip="kpi-pages-session" label="Pages / session" value={cur.pagesPerSession.toFixed(1)} current={cur.pagesPerSession} previous={prev?.pagesPerSession} />
+            <KpiTile tip="kpi-enquiries" label="Enquiries" value={formatNumber(cur.enquiries)} current={cur.enquiries} previous={prev?.enquiries} />
+            <KpiTile tip="kpi-conversion" label="Enquiry conversion" value={formatPercent(cur.conversionRate)} current={cur.conversionRate} previous={prev?.conversionRate} />
           </>
         )}
       </div>
 
       <Panel
         title="Traffic"
+        tourId="analytics-traffic"
+        tip="analytics-compare"
         subtitle={range === "24h" ? "Per hour" : "Per day"}
-        actions={<ChartTypeToggle label="Traffic chart type" options={TREND_TYPES} value={trafficChart} onChange={setTrafficChart} />}
+        actions={
+          <span {...anchor("analytics-chart-toggle")}>
+            <ChartTypeToggle label="Traffic chart type" options={TREND_TYPES} value={trafficChart} onChange={setTrafficChart} />
+          </span>
+        }
       >
         {series.error && <InlineMessage tone="error">{series.error}</InlineMessage>}
         {series.loading && !series.data ? (
@@ -303,6 +316,7 @@ function AnalyticsDashboard() {
         <BreakdownPanel
           chartId="analytics.pages"
           title="Pages"
+          tourId="analytics-pages"
           range={range}
           tabs={[
             { key: "page", label: "Top" },
@@ -315,6 +329,7 @@ function AnalyticsDashboard() {
         <BreakdownPanel
           chartId="analytics.sources"
           title="Sources"
+          tourId="analytics-sources"
           range={range}
           tabs={[
             { key: "referrer", label: "Referrers" },

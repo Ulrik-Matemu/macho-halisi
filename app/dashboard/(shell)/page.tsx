@@ -22,6 +22,8 @@ import EmptyState from "@/components/dashboard/ui/EmptyState";
 import StatusBadge from "@/components/dashboard/ui/StatusBadge";
 import { formatShortDate } from "@/lib/dashboard/format";
 import AdminPulse from "@/components/dashboard/AdminPulse";
+import { anchor } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 const METRICS: { key: "ALL" | ItinerarySummary["status"]; label: string; icon: typeof Compass }[] = [
   { key: "ALL", label: "Total itineraries", icon: Compass },
@@ -91,7 +93,7 @@ export default function DashboardOverviewPage() {
         description="An overview of the safari itineraries catalog and what needs your attention."
         actions={
           !isViewer && (
-            <Link href="/dashboard/itineraries/new">
+            <Link href="/dashboard/itineraries/new" {...anchor("overview-new-itinerary")}>
               <Button variant="primary" icon={<Plus className="w-4 h-4" />}>
                 New itinerary
               </Button>
@@ -106,10 +108,14 @@ export default function DashboardOverviewPage() {
         </div>
       )}
 
-      {user.role === "ADMIN" && <AdminPulse />}
+      {user.role === "ADMIN" && (
+        <div {...anchor("overview-admin-pulse")}>
+          <AdminPulse />
+        </div>
+      )}
 
       {/* Metric tiles — each links to the filtered itineraries list */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" {...anchor("overview-counters")}>
         {METRICS.map(({ key, label, icon: Icon }) => (
           <Link
             key={key}
@@ -139,10 +145,12 @@ export default function DashboardOverviewPage() {
         <section
           className="rounded-xl p-5 space-y-4"
           style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}
+          {...anchor("overview-needs-attention")}
         >
           <h2 className="dash-subtitle flex items-center gap-2" style={{ color: "var(--dash-text)" }}>
             <AlertTriangle className="w-4 h-4" style={{ color: "var(--dash-status-draft)" }} />
             Needs attention
+            <InfoTip id="needs-attention" size={13} />
           </h2>
           {itineraries === null ? (
             <div className="space-y-2">
@@ -181,6 +189,7 @@ export default function DashboardOverviewPage() {
         <section
           className="rounded-xl p-5 space-y-4"
           style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}
+          {...anchor("overview-recent")}
         >
           <h2 className="dash-subtitle flex items-center gap-2" style={{ color: "var(--dash-text)" }}>
             <Map className="w-4 h-4" style={{ color: "var(--dash-accent)" }} />

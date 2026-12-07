@@ -10,6 +10,8 @@ import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import Button from "@/components/dashboard/ui/Button";
 import IconButton from "@/components/dashboard/ui/IconButton";
 import EmptyState from "@/components/dashboard/ui/EmptyState";
+import { anchor } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 interface DaysTabProps {
   days: ItineraryDay[];
@@ -75,7 +77,7 @@ export default function DaysTab({ days = [], onChange, images = [], destinations
           </p>
         </div>
         {!disabled && (
-          <Button variant="primary" size="sm" icon={<Plus className="w-3.5 h-3.5" />} onClick={addDay}>
+          <Button variant="primary" size="sm" icon={<Plus className="w-3.5 h-3.5" />} onClick={addDay} {...anchor("itinerary-add-day")}>
             Add day
           </Button>
         )}
@@ -97,7 +99,7 @@ export default function DaysTab({ days = [], onChange, images = [], destinations
       ) : (
         <div className="space-y-5">
           {days.map((day, idx) => (
-            <div key={`day-${idx}-${day.dayNumber}`} className="p-5 sm:p-6 rounded-lg space-y-4" style={cardStyle}>
+            <div key={`day-${idx}-${day.dayNumber}`} className="p-5 sm:p-6 rounded-lg space-y-4" style={cardStyle} {...anchor("itinerary-day-card")}>
               <div className="flex items-center justify-between pb-3" style={{ borderBottom: "1px solid var(--dash-border)" }}>
                 <div className="flex items-center gap-3">
                   <span
@@ -142,7 +144,7 @@ export default function DaysTab({ days = [], onChange, images = [], destinations
                 </Field>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Accommodation / lodge">
+                  <Field label="Accommodation / lodge" tip="day-lodge">
                     {({ id }) => (
                       <div className="relative">
                         <Hotel className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--dash-accent)" }} />
@@ -183,10 +185,11 @@ export default function DaysTab({ days = [], onChange, images = [], destinations
                   )}
                 </Field>
 
-                <div>
+                <div {...anchor("itinerary-day-map-pin")}>
                   <span className="dash-label mb-1.5 flex items-center gap-1" style={{ color: "var(--dash-text-muted)" }}>
                     <MapPin className="w-3 h-3" style={{ color: "var(--dash-accent)" }} />
                     Map pin (optional — falls back to destination coordinates)
+                    <InfoTip id="day-map-pin" size={13} />
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
@@ -234,9 +237,10 @@ export default function DaysTab({ days = [], onChange, images = [], destinations
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
-                  <div>
-                    <span className="dash-label block mb-1.5" style={{ color: "var(--dash-text-muted)" }}>
+                  <div {...anchor("itinerary-day-hero")}>
+                    <span className="dash-label mb-1.5 flex items-center gap-1" style={{ color: "var(--dash-text-muted)" }}>
                       Hero photo (optional — overrides the default photo cycle)
+                      <InfoTip id="day-hero-photo" size={13} />
                     </span>
                     {images.length === 0 ? (
                       <p className="text-xs flex items-center gap-1.5" style={{ color: "var(--dash-text-subtle)" }}>
@@ -277,8 +281,9 @@ export default function DaysTab({ days = [], onChange, images = [], destinations
                   </div>
 
                   <div className="pt-1">
-                    <span className="dash-label block mb-1.5" style={{ color: "var(--dash-text-muted)" }}>
+                    <span className="dash-label mb-1.5 flex items-center gap-1" style={{ color: "var(--dash-text-muted)" }}>
                       Signature moment
+                      <InfoTip id="day-highlight" size={13} />
                     </span>
                     <label
                       className="dash-focusable flex items-center gap-2 cursor-pointer w-fit px-3 py-2 rounded-md transition-colors"

@@ -13,6 +13,7 @@ import { Destination } from "@/lib/itineraries/types";
 import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import Switch from "@/components/dashboard/ui/Switch";
 import LocationPickerModal from "@/components/dashboard/LocationPickerModal";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 const TYPE_OPTIONS = Object.entries(ACCOMMODATION_TYPE_LABELS) as [AccommodationType, string][];
 const TIER_OPTIONS = Object.entries(SERVICE_TIER_LABELS) as [ServiceTier, string][];
@@ -59,7 +60,7 @@ export default function DetailsTab({ data, onChange, disabled = false }: Details
         </p>
       </div>
 
-      <Field label="Name" required>
+      <Field label="Name" required tip="accommodation-name" tourId="accommodation-name">
         {({ id }) => (
           <input
             id={id}
@@ -88,7 +89,7 @@ export default function DetailsTab({ data, onChange, disabled = false }: Details
         )}
       </Field>
 
-      <Field label="Web address (slug)" hint="Part of the public URL. Changing it breaks existing links to this page.">
+      <Field label="Web address (slug)" hint="Part of the public URL. Changing it breaks existing links to this page." tip="accommodation-slug">
         {({ id }) => (
           <input
             id={id}
@@ -102,7 +103,7 @@ export default function DetailsTab({ data, onChange, disabled = false }: Details
         )}
       </Field>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5" {...anchor("accommodation-classification")}>
         <Field label="Type" required>
           {({ id }) => (
             <select
@@ -211,7 +212,7 @@ export default function DetailsTab({ data, onChange, disabled = false }: Details
         </Field>
       </div>
 
-      <Field label="Linked destination" hint="Optional — associate this property with a destination in the catalog.">
+      <Field label="Linked destination" hint="Optional — associate this property with a destination in the catalog." tip="linked-destination">
         {({ id }) => (
           <select
             id={id}
@@ -231,7 +232,7 @@ export default function DetailsTab({ data, onChange, disabled = false }: Details
         )}
       </Field>
 
-      <div className="p-4 rounded-lg space-y-3.5" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}>
+      <div className="p-4 rounded-lg space-y-3.5" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }} {...anchor("accommodation-map")}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm" style={{ color: "var(--dash-text)" }}>
             Map coordinates
@@ -282,8 +283,9 @@ export default function DetailsTab({ data, onChange, disabled = false }: Details
         </div>
       </div>
 
-      <div className="p-4 rounded-lg space-y-4" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}>
+      <div className="p-4 rounded-lg space-y-4" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }} {...anchor("accommodation-price")}>
         <Switch
+          tip="price-on-request"
           checked={data.priceOnRequest}
           onChange={(checked) => onChange({ priceOnRequest: checked })}
           disabled={disabled}

@@ -20,6 +20,7 @@ import { InlineMessage } from "@/components/dashboard/ui/Toast";
 import DataTable, { Column } from "@/components/dashboard/ui/DataTable";
 import Dialog from "@/components/dashboard/ui/Dialog";
 import { formatShortDate, formatPrice } from "@/lib/dashboard/format";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 const FILTERS: { key: string; label: string }[] = [
   { key: "ALL", label: "All" },
@@ -188,8 +189,8 @@ function AccommodationsListInner() {
       header: "Actions",
       align: "right",
       render: (a) => (
-        <div className="flex items-center justify-end gap-1">
-          <Link href={`/dashboard/accommodations/${a.id}`}>
+        <div className="flex items-center justify-end gap-1" {...anchor("accommodations-row-actions")}>
+          <Link href={`/dashboard/accommodations/${a.id}`} {...anchor("accommodations-row-edit")}>
             <Button variant="secondary" size="sm">
               {isViewer ? "View" : "Edit"}
             </Button>
@@ -223,7 +224,7 @@ function AccommodationsListInner() {
         description="Manage hotels, camps, lodges, hostels and more — location, imagery, categorization, and publishing."
         actions={
           canCreate && (
-            <Link href="/dashboard/accommodations/new">
+            <Link href="/dashboard/accommodations/new" {...anchor("accommodations-new")}>
               <Button variant="primary" icon={<Plus className="w-4 h-4" />}>
                 New accommodation
               </Button>
@@ -232,7 +233,7 @@ function AccommodationsListInner() {
         }
       />
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by status">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by status" {...anchor("accommodations-filters")}>
         {FILTERS.map((f) => {
           const active = statusFilter === f.key;
           return (
@@ -278,6 +279,7 @@ function AccommodationsListInner() {
           }
         />
       ) : (
+        <div {...anchor("accommodations-table")}>
         <DataTable
           caption="Accommodations"
           columns={columns}
@@ -306,8 +308,8 @@ function AccommodationsListInner() {
                 {a.starRating !== null && <span>{a.starRating}★</span>}
                 <span>{priceLabel(a)}</span>
               </div>
-              <div className="flex items-center justify-between pt-1" style={{ borderTop: "1px solid var(--dash-border)" }}>
-                <Link href={`/dashboard/accommodations/${a.id}`}>
+              <div className="flex items-center justify-between pt-1" style={{ borderTop: "1px solid var(--dash-border)" }} {...anchor("accommodations-row-actions")}>
+                <Link href={`/dashboard/accommodations/${a.id}`} {...anchor("accommodations-row-edit")}>
                   <Button variant="secondary" size="sm">
                     {isViewer ? "View" : "Edit"}
                   </Button>
@@ -333,6 +335,7 @@ function AccommodationsListInner() {
             </div>
           )}
         />
+        </div>
       )}
 
       <Dialog

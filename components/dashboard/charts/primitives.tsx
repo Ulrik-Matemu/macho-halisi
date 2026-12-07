@@ -2,6 +2,9 @@
 
 import React from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import InfoTip from "@/components/dashboard/help/InfoTip";
+import type { TipId } from "@/lib/dashboard/help/tips";
+import type { TourTarget } from "@/lib/dashboard/help/targets";
 
 /** Card surface shared by every analytics/monitoring panel. */
 export function Panel({
@@ -10,22 +13,30 @@ export function Panel({
   actions,
   children,
   className = "",
+  tip,
+  tourId,
 }: {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** ⓘ beside the title (lib/dashboard/help/tips.ts). */
+  tip?: TipId;
+  /** Guided-tour anchor (lib/dashboard/help/targets.ts). */
+  tourId?: TourTarget;
 }) {
   return (
     <section
+      data-tour={tourId}
       className={`rounded-xl p-5 space-y-4 min-w-0 ${className}`}
       style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
-          <h2 className="dash-subtitle" style={{ color: "var(--dash-text)" }}>
+          <h2 className="dash-subtitle flex items-center gap-1" style={{ color: "var(--dash-text)" }}>
             {title}
+            {tip && <InfoTip id={tip} size={13} />}
           </h2>
           {subtitle && (
             <p className="text-xs" style={{ color: "var(--dash-text-subtle)" }}>
@@ -51,12 +62,15 @@ export function KpiTile({
   current,
   previous,
   invert = false,
+  tip,
 }: {
   label: string;
   value: string;
   current?: number;
   previous?: number;
   invert?: boolean;
+  /** ⓘ explaining what the figure measures (lib/dashboard/help/tips.ts). */
+  tip?: TipId;
 }) {
   let delta: React.ReactNode = null;
   if (current !== undefined && previous !== undefined) {
@@ -80,9 +94,12 @@ export function KpiTile({
 
   return (
     <div className="rounded-xl p-4 space-y-2 min-w-0" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}>
-      <p className="dash-label" style={{ color: "var(--dash-text-subtle)" }}>
-        {label}
-      </p>
+      <div className="flex items-center gap-0.5 -my-1">
+        <p className="dash-label" style={{ color: "var(--dash-text-subtle)" }}>
+          {label}
+        </p>
+        {tip && <InfoTip id={tip} size={12} />}
+      </div>
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <span className="text-2xl font-semibold tabular-nums" style={{ color: "var(--dash-text)" }}>
           {value}

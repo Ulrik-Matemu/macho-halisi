@@ -1,4 +1,6 @@
 import React from "react";
+import InfoTip from "@/components/dashboard/help/InfoTip";
+import type { TipId } from "@/lib/dashboard/help/tips";
 
 export interface Column<T> {
   key: string;
@@ -8,6 +10,8 @@ export interface Column<T> {
   align?: "left" | "right";
   /** Hidden below the table breakpoint — shown instead inside the stacked card body. */
   className?: string;
+  /** ⓘ next to the column header (lib/dashboard/help/tips.ts). */
+  tip?: TipId;
 }
 
 export interface RowSelection<T> {
@@ -82,7 +86,14 @@ export default function DataTable<T>({ caption, columns, rows, rowKey, renderCar
                   className={`dash-label py-3 px-4 first:pl-6 last:pr-6 ${col.align === "right" ? "text-right" : "text-left"} ${col.className ?? ""}`}
                   style={{ color: "var(--dash-text-subtle)" }}
                 >
-                  {col.header}
+                  {col.tip ? (
+                    <span className={`inline-flex items-center gap-0.5 ${col.align === "right" ? "justify-end" : ""}`}>
+                      {col.header}
+                      <InfoTip id={col.tip} size={12} />
+                    </span>
+                  ) : (
+                    col.header
+                  )}
                 </th>
               ))}
             </tr>

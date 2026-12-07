@@ -4,6 +4,7 @@ import React from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import Button from "@/components/dashboard/ui/Button";
 import IconButton from "@/components/dashboard/ui/IconButton";
+import type { TourTarget } from "@/lib/dashboard/help/targets";
 
 interface ListEditorProps<T> {
   items: T[];
@@ -15,6 +16,8 @@ interface ListEditorProps<T> {
   addLabel: string;
   emptyText: string;
   disabled?: boolean;
+  /** Guided-tour anchor for the add button. */
+  addTourId?: TourTarget;
 }
 
 /** Ordered list of editable cards with add / remove / move up / move down. */
@@ -27,6 +30,7 @@ export default function ListEditor<T>({
   addLabel,
   emptyText,
   disabled = false,
+  addTourId,
 }: ListEditorProps<T>) {
   const move = (from: number, to: number) => {
     if (to < 0 || to >= items.length) return;
@@ -73,7 +77,7 @@ export default function ListEditor<T>({
       ))}
 
       {!disabled && (
-        <Button variant="secondary" size="sm" icon={<Plus className="w-3.5 h-3.5" />} onClick={() => onChange([...items, makeItem()])}>
+        <Button variant="secondary" size="sm" icon={<Plus className="w-3.5 h-3.5" />} data-tour={addTourId} onClick={() => onChange([...items, makeItem()])}>
           {addLabel}
         </Button>
       )}

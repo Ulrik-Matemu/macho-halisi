@@ -5,6 +5,7 @@ import TagInput from "./TagInput";
 import { CheckCircle2, XCircle, Info, Map, Compass } from "lucide-react";
 import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import Switch from "@/components/dashboard/ui/Switch";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 interface InclusionsTabProps {
   inclusions: string[];
@@ -35,7 +36,7 @@ export default function InclusionsTab({
 }: InclusionsTabProps) {
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5" {...anchor("itinerary-inclusions")}>
         <div className="p-6 rounded-lg space-y-3" style={cardStyle}>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" style={{ color: "var(--dash-status-published)" }} />
@@ -136,7 +137,9 @@ export default function InclusionsTab({
           destination&apos;s. Turn off if geo data isn&apos;t ready yet — the page falls back to the plain route map
           URL link above with no visible gap.
         </p>
-        <Switch checked={showRouteMap} disabled={disabled} label="Show interactive route map" onChange={(checked) => onChange({ showRouteMap: checked })} />
+        <div {...anchor("itinerary-route-map-switch")}>
+          <Switch checked={showRouteMap} disabled={disabled} label="Show interactive route map" tip="route-map-switch" onChange={(checked) => onChange({ showRouteMap: checked })} />
+        </div>
       </div>
     </div>
   );

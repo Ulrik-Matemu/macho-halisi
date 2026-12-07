@@ -42,17 +42,19 @@ import InclusionsTab from "@/components/dashboard/itineraries/InclusionsTab";
 import GalleryTab from "@/components/dashboard/itineraries/GalleryTab";
 import AvailabilityTab from "@/components/dashboard/itineraries/AvailabilityTab";
 import PublishChangesModal from "@/components/dashboard/itineraries/PublishChangesModal";
+import { anchor, type TourTarget } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 type TabKey = "overview" | "days" | "destinations" | "inclusions" | "gallery" | "availability";
 type SaveStatus = "saved" | "unsaved" | "saving" | "error";
 
-const TABS: { key: TabKey; label: string; icon: typeof Compass; count?: (d: ItineraryDetail) => number }[] = [
-  { key: "overview", label: "Overview", icon: Compass },
-  { key: "days", label: "Days", icon: Calendar, count: (d) => d.days?.length || 0 },
-  { key: "destinations", label: "Destinations", icon: MapPin, count: (d) => d.destinations?.length || 0 },
-  { key: "inclusions", label: "Inclusions & notes", icon: ListCheck },
-  { key: "gallery", label: "Gallery", icon: ImageIcon, count: (d) => d.images?.length || 0 },
-  { key: "availability", label: "Availability", icon: CalendarRange, count: (d) => d.availabilityPeriods?.length || 0 },
+const TABS: { key: TabKey; label: string; icon: typeof Compass; tour: TourTarget; count?: (d: ItineraryDetail) => number }[] = [
+  { key: "overview", label: "Overview", icon: Compass, tour: "itinerary-tab-overview" },
+  { key: "days", label: "Days", icon: Calendar, tour: "itinerary-tab-days", count: (d) => d.days?.length || 0 },
+  { key: "destinations", label: "Destinations", icon: MapPin, tour: "itinerary-tab-destinations", count: (d) => d.destinations?.length || 0 },
+  { key: "inclusions", label: "Inclusions & notes", icon: ListCheck, tour: "itinerary-tab-inclusions" },
+  { key: "gallery", label: "Gallery", icon: ImageIcon, tour: "itinerary-tab-gallery", count: (d) => d.images?.length || 0 },
+  { key: "availability", label: "Availability", icon: CalendarRange, tour: "itinerary-tab-availability", count: (d) => d.availabilityPeriods?.length || 0 },
 ];
 
 export default function ItineraryEditorPage() {
@@ -409,7 +411,7 @@ export default function ItineraryEditorPage() {
             <Link href="/dashboard/itineraries" className="dash-focusable p-2 rounded-md shrink-0" style={{ color: "var(--dash-text-subtle)" }} aria-label="Return to itineraries list">
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="min-w-0">
+            <div className="min-w-0" {...anchor("editor-title")}>
               <div className="flex items-center gap-2.5 min-w-0">
                 <h1 className="font-serif-luxury text-base sm:text-lg truncate" style={{ color: "var(--dash-text)" }}>
                   {formState.title || "Untitled itinerary"}
@@ -425,13 +427,14 @@ export default function ItineraryEditorPage() {
 
           <div className="flex items-center gap-3 shrink-0 flex-wrap justify-end">
             {isViewer && (
-              <span className="dash-badge dash-badge--neutral">
+              <span className="dash-badge dash-badge--neutral" {...anchor("editor-view-only")}>
                 <Eye className="w-3.5 h-3.5" />
                 View only
               </span>
             )}
 
             {!isViewer && (
+              <div className="flex items-center gap-0.5" {...anchor("editor-save-status")}>
               <div role="status" aria-live="polite" aria-atomic="true" className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs" style={{ background: "var(--dash-surface-2)", border: "1px solid var(--dash-border)" }}>
                 {saveStatus === "saving" && (
                   <span className="flex items-center gap-1.5" style={{ color: "var(--dash-accent)" }}>
@@ -458,6 +461,8 @@ export default function ItineraryEditorPage() {
                   </button>
                 )}
               </div>
+              <InfoTip id="save-status" />
+              </div>
             )}
 
             {!isViewer && (formState.status === "DRAFT" || formState.status === "IN_REVIEW") && (
@@ -468,6 +473,7 @@ export default function ItineraryEditorPage() {
             {!isViewer && (formState.status === "DRAFT" || formState.status === "IN_REVIEW") && (
               <select
                 id="itinerary-status-select"
+                {...anchor("editor-status-select")}
                 value={formState.status}
                 onChange={(e) => handleFieldChange({ status: e.target.value as ItineraryStatus }, true)}
                 className="dash-focusable rounded-md px-3 py-2 text-sm cursor-pointer"
@@ -477,12 +483,18 @@ export default function ItineraryEditorPage() {
                 <option value="IN_REVIEW">Status: Ready for review</option>
               </select>
             )}
+            {!isViewer && (formState.status === "DRAFT" || formState.status === "IN_REVIEW") && (
+              <span className="-ml-2.5">
+                <InfoTip id="status-select" />
+              </span>
+            )}
 
             {isAdmin && formState.status !== "PUBLISHED" && (
               <Button
                 variant="primary"
                 size="sm"
                 icon={<Sparkles className="w-3.5 h-3.5" />}
+                {...anchor("editor-publish")}
                 onClick={() => {
                   setActionError(null);
                   setShowPublishModal(true);
@@ -497,6 +509,7 @@ export default function ItineraryEditorPage() {
                 variant="secondary"
                 size="sm"
                 icon={<Archive className="w-3.5 h-3.5" />}
+                {...anchor("editor-archive")}
                 onClick={() => {
                   setActionError(null);
                   setShowArchiveModal(true);
@@ -524,6 +537,7 @@ export default function ItineraryEditorPage() {
         {formState.status === "PUBLISHED" && hasPendingChanges && (
           <div
             className="mt-4 px-4 py-3 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            {...anchor("editor-pending-banner")}
             style={{ background: "var(--dash-accent-soft)", border: "1px solid var(--dash-accent-soft-border)" }}
           >
             <span className="text-sm flex items-center gap-2" style={{ color: "var(--dash-accent)" }}>
@@ -543,7 +557,7 @@ export default function ItineraryEditorPage() {
           </div>
         )}
 
-        <div role="tablist" aria-label="Itinerary sections" className="mt-4 pt-3 flex items-center gap-1 flex-wrap" style={{ borderTop: "1px solid var(--dash-border)" }}>
+        <div role="tablist" aria-label="Itinerary sections" className="mt-4 pt-3 flex items-center gap-1 flex-wrap" style={{ borderTop: "1px solid var(--dash-border)" }} {...anchor("editor-tabs")}>
           {TABS.map((tab, index) => {
             const active = activeTab === tab.key;
             const Icon = tab.icon;
@@ -558,6 +572,7 @@ export default function ItineraryEditorPage() {
                 id={`${tabsId}-tab-${tab.key}`}
                 aria-selected={active}
                 aria-controls={`${tabsId}-panel-${tab.key}`}
+                {...anchor(tab.tour)}
                 tabIndex={active ? 0 : -1}
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
                 onClick={() => setActiveTab(tab.key)}

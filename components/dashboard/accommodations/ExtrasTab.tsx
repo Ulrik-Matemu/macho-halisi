@@ -11,6 +11,7 @@ import {
 } from "@/lib/accommodations/types";
 import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import ListEditor from "./ListEditor";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 const ACTIVITY_OPTIONS = Object.entries(ACTIVITY_CATEGORY_LABELS) as [ActivityCategory, string][];
 
@@ -23,7 +24,7 @@ interface ExtrasTabProps {
 export default function ExtrasTab({ data, onChange, disabled = false }: ExtrasTabProps) {
   return (
     <div className="space-y-10 max-w-3xl">
-      <section className="space-y-6">
+      <section className="space-y-6" {...anchor("accommodation-activities")}>
         <div className="pb-4" style={{ borderBottom: "1px solid var(--dash-border)" }}>
           <h3 className="dash-subtitle flex items-center gap-2" style={{ color: "var(--dash-text)" }}>
             <Compass className="w-4 h-4" style={{ color: "var(--dash-accent)" }} />

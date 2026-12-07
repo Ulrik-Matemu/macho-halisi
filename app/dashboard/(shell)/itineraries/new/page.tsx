@@ -10,6 +10,7 @@ import Button from "@/components/dashboard/ui/Button";
 import Switch from "@/components/dashboard/ui/Switch";
 import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import { InlineMessage } from "@/components/dashboard/ui/Toast";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 export default function NewItineraryPage() {
   const router = useRouter();
@@ -77,7 +78,7 @@ export default function NewItineraryPage() {
       >
         {error && <InlineMessage tone="error">{error}</InlineMessage>}
 
-        <Field label="Itinerary title" required>
+        <Field label="Itinerary title" required tourId="new-itinerary-title">
           {({ id, describedBy }) => (
             <input
               id={id}
@@ -94,7 +95,7 @@ export default function NewItineraryPage() {
           )}
         </Field>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" {...anchor("new-itinerary-pricing")}>
           <Field label="Duration (nights)">
             {({ id }) => (
               <div className="relative">
@@ -119,7 +120,7 @@ export default function NewItineraryPage() {
               Pricing structure
             </span>
             <div className="rounded-md px-3.5 py-2.5" style={inputStyle}>
-              <Switch checked={priceOnRequest} onChange={setPriceOnRequest} label="Price on request" disabled={submitting || isViewer} />
+              <Switch checked={priceOnRequest} onChange={setPriceOnRequest} label="Price on request" disabled={submitting || isViewer} tip="price-on-request" />
             </div>
           </div>
         </div>
@@ -152,7 +153,7 @@ export default function NewItineraryPage() {
               Cancel
             </Button>
           </Link>
-          <Button type="submit" variant="primary" loading={submitting} disabled={isViewer} icon={<Sparkles className="w-4 h-4" />}>
+          <Button type="submit" variant="primary" loading={submitting} disabled={isViewer} icon={<Sparkles className="w-4 h-4" />} {...anchor("new-itinerary-submit")}>
             Create & open editor
           </Button>
         </div>

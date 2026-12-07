@@ -39,6 +39,7 @@ export default function SpacesTab({ data, onChange, disabled = false }: SpacesTa
         onChange={(spaces) => onChange({ spaces })}
         disabled={disabled}
         addLabel="Add space"
+        addTourId="accommodation-spaces-add"
         emptyText="No spaces yet."
         makeItem={() => ({ category: "ROOM", name: "", tagline: "", description: "", capacity: null, features: [] })}
         titleOf={(s) => s.name || "New space"}

@@ -34,6 +34,8 @@ import {
   formatPercent,
   formatRelative,
 } from "@/lib/dashboard/format";
+import { anchor } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 const REFRESH_MS = 60_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -111,7 +113,7 @@ function StatusBanner({ uptime }: { uptime: UptimeReport }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" {...anchor("monitoring-status")}>
       <div
         className="rounded-xl p-5 flex items-start gap-4"
         style={{ background: "var(--dash-surface-1)", border: `1px solid ${level === "unknown" ? "var(--dash-border)" : `color-mix(in srgb, ${HEALTH_COLOR[level]} 40%, transparent)`}` }}
@@ -119,6 +121,7 @@ function StatusBanner({ uptime }: { uptime: UptimeReport }) {
         <HealthLabel level={level}>
           <span className="dash-title">{title}</span>
         </HealthLabel>
+        <InfoTip id="monitoring-status" />
         <p className="text-sm ml-auto text-right" style={{ color: "var(--dash-text-muted)" }}>
           {detail}
         </p>
@@ -141,7 +144,7 @@ function UptimeTargets({ uptime }: { uptime: UptimeReport }) {
   if (targets.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" {...anchor("monitoring-uptime")}>
       {targets.map((target) => {
         const latest = uptime.latest.filter((l) => l.target === target);
         const pct = uptime.targets.find((t) => t.target === target);
@@ -239,7 +242,7 @@ function ResponseTimes({ uptime }: { uptime: UptimeReport }) {
 
 function Incidents({ uptime }: { uptime: UptimeReport }) {
   return (
-    <Panel title="Incidents" subtitle="Consecutive failed checks in the last 30 days.">
+    <Panel title="Incidents" subtitle="Consecutive failed checks in the last 30 days." tourId="monitoring-incidents">
       {uptime.incidents.length === 0 ? (
         <HealthLabel level="good">No incidents in the last 30 days</HealthLabel>
       ) : (
@@ -272,6 +275,7 @@ function ApiPerformance({ perf }: { perf: PerformanceReport }) {
   return (
     <Panel
       title="API performance"
+      tourId="monitoring-api"
       subtitle="Every backend request, aggregated per minute. p95 is an upper bound from a latency histogram."
       actions={perf.series.length > 0 ? <ChartTypeToggle label="API latency chart type" options={TREND_TYPES} value={chartType} onChange={setChartType} /> : undefined}
     >
@@ -339,7 +343,7 @@ function ApiPerformance({ perf }: { perf: PerformanceReport }) {
 function WebVitals({ vitals }: { vitals: WebVitalsReport }) {
   const order = ["LCP", "INP", "CLS", "FCP", "TTFB"];
   return (
-    <Panel title="Core Web Vitals" subtitle="75th percentile from real visitors' browsers (Google's ranking threshold).">
+    <Panel title="Core Web Vitals" subtitle="75th percentile from real visitors' browsers (Google's ranking threshold)." tourId="monitoring-vitals" tip="web-vitals">
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         {order.map((name) => {
           const v = vitals.overall.find((o) => o.name === name);
@@ -415,7 +419,7 @@ function WebVitals({ vitals }: { vitals: WebVitalsReport }) {
 function Errors({ errors }: { errors: ErrorsReport }) {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-      <Panel title="Browser errors" subtitle="Uncaught JavaScript errors on the public site, grouped by message.">
+      <Panel title="Browser errors" subtitle="Uncaught JavaScript errors on the public site, grouped by message." tourId="monitoring-errors">
         {errors.clientErrors.length === 0 ? (
           <HealthLabel level="good">No browser errors in this period</HealthLabel>
         ) : (
@@ -479,7 +483,7 @@ function System({ system }: { system: SystemReport }) {
     ["Analytics events", system.counts.analyticsEvents],
   ];
   return (
-    <Panel title="System" subtitle="Live backend process and database health.">
+    <Panel title="System" subtitle="Live backend process and database health." tourId="monitoring-system">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <dl className="space-y-2 text-sm">
           {rows.map(([k, v]) => (
@@ -526,11 +530,13 @@ function MonitoringDashboard() {
         description="Uptime, performance and health of the site and API. Refreshes every minute."
         actions={
           <>
-            <Segmented label="Time range" options={RANGE_OPTIONS} value={range} onChange={setRange} />
+            <span {...anchor("monitoring-range")}>
+              <Segmented label="Time range" options={RANGE_OPTIONS} value={range} onChange={setRange} />
+            </span>
             <Button variant="ghost" size="sm" icon={<RefreshCw className="w-4 h-4" />} onClick={reloadAll}>
               Refresh
             </Button>
-            <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={() => setExporting(true)}>
+            <Button variant="secondary" size="sm" icon={<Download className="w-4 h-4" />} onClick={() => setExporting(true)} {...anchor("monitoring-export")}>
               Export
             </Button>
           </>

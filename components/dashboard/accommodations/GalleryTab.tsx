@@ -7,6 +7,8 @@ import { ImagePlus, Trash2, ArrowLeft, ArrowRight, Loader2, UploadCloud, Star, R
 import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import IconButton from "@/components/dashboard/ui/IconButton";
 import { InlineMessage } from "@/components/dashboard/ui/Toast";
+import { anchor } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 interface GalleryTabProps {
   accommodationId: string;
@@ -212,6 +214,7 @@ export default function GalleryTab({
           <h3 className="dash-subtitle flex items-center gap-2" style={{ color: "var(--dash-text)" }}>
             <ImagePlus className="w-4 h-4" style={{ color: "var(--dash-accent)" }} />
             Photo gallery & hero visual
+            <InfoTip id="gallery-hero" size={13} />
           </h3>
           <p className="text-sm mt-0.5" style={{ color: "var(--dash-text-subtle)" }}>
             Upload high-resolution photography of rooms, grounds, views and dining. Click the star on any image to
@@ -225,6 +228,9 @@ export default function GalleryTab({
 
       {isPublished && (
         <p className="text-sm" style={{ color: "var(--dash-accent)" }}>
+          <span className="float-right ml-2">
+            <InfoTip id="gallery-pending" size={13} />
+          </span>
           This accommodation is published — gallery changes (new photos, removals, reordering, the hero image, alt
           text) are staged here and only go live once an admin publishes the pending changes, the same as every
           other field.
@@ -254,6 +260,7 @@ export default function GalleryTab({
               handleFiles(e.dataTransfer.files);
             }}
             className="dash-focusable p-8 sm:p-10 rounded-xl flex flex-col items-center justify-center text-center cursor-pointer transition-all"
+            {...anchor("gallery-upload")}
             style={{
               border: `2px dashed ${isDragOver ? "var(--dash-accent)" : "var(--dash-border-strong)"}`,
               background: isDragOver ? "var(--dash-accent-soft)" : "var(--dash-surface-1)",
@@ -292,7 +299,7 @@ export default function GalleryTab({
           No images uploaded yet. Upload high-quality property photography above.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" {...anchor("gallery-grid")}>
           {sortedImages.map((img, idx) => {
             const isHero = img.id === effectiveHeroId;
             const isPendingDelete = img.status === "PENDING_DELETE";

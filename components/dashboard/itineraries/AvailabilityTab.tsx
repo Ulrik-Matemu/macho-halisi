@@ -7,6 +7,8 @@ import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import Button from "@/components/dashboard/ui/Button";
 import IconButton from "@/components/dashboard/ui/IconButton";
 import { InlineMessage } from "@/components/dashboard/ui/Toast";
+import { anchor } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 interface AvailabilityTabProps {
   itineraryId: string;
@@ -123,10 +125,11 @@ export default function AvailabilityTab({ itineraryId, periods = [], onPeriodsCh
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="pb-4" style={{ borderBottom: "1px solid var(--dash-border)" }}>
+      <div className="pb-4" style={{ borderBottom: "1px solid var(--dash-border)" }} {...anchor("itinerary-availability-intro")}>
         <h3 className="dash-subtitle flex items-center gap-2" style={{ color: "var(--dash-text)" }}>
           <CalendarRange className="w-4 h-4" style={{ color: "var(--dash-accent)" }} />
           Seasonal & date-based availability
+          <InfoTip id="availability-live" size={13} />
         </h3>
         <p className="text-sm mt-0.5" style={{ color: "var(--dash-text-subtle)" }}>
           Optional supplementary detail shown on the public itinerary page — e.g. &ldquo;Jun 1 – Oct 31: Available
@@ -229,7 +232,7 @@ export default function AvailabilityTab({ itineraryId, periods = [], onPeriodsCh
       )}
 
       {!disabled && (
-        <div className="p-4 sm:p-5 rounded-lg space-y-3" style={{ border: "1px dashed var(--dash-accent-soft-border)", background: "var(--dash-accent-soft)" }}>
+        <div className="p-4 sm:p-5 rounded-lg space-y-3" style={{ border: "1px dashed var(--dash-accent-soft-border)", background: "var(--dash-accent-soft)" }} {...anchor("itinerary-availability-add")}>
           <span className="text-sm font-medium" style={{ color: "var(--dash-accent)" }}>
             Add period
           </span>

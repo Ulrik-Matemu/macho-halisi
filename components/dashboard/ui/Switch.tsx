@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useId } from "react";
+import InfoTip from "@/components/dashboard/help/InfoTip";
+import type { TipId } from "@/lib/dashboard/help/tips";
 
 interface SwitchProps {
   checked: boolean;
@@ -8,6 +10,8 @@ interface SwitchProps {
   label: React.ReactNode;
   description?: string;
   disabled?: boolean;
+  /** Adds an ⓘ after the label (copy lives in lib/dashboard/help/tips.ts). */
+  tip?: TipId;
 }
 
 /**
@@ -17,24 +21,26 @@ interface SwitchProps {
  * keeps the input visually hidden but lets :focus-visible reach the
  * visible track via the sibling selector below.
  */
-export default function Switch({ checked, onChange, label, description, disabled }: SwitchProps) {
+export default function Switch({ checked, onChange, label, description, disabled, tip }: SwitchProps) {
   const id = useId();
+  // Two <label>s for one input (text and track) so the optional ⓘ can sit
+  // between them without being inside a label — clicking it must not toggle.
   return (
-    <label
-      htmlFor={id}
-      className={`flex items-center justify-between gap-4 ${disabled ? "opacity-60" : "cursor-pointer"}`}
-    >
-      <span>
-        <span className="text-sm block" style={{ color: "var(--dash-text)" }}>
-          {label}
-        </span>
-        {description && (
-          <span className="text-xs block mt-0.5" style={{ color: "var(--dash-text-subtle)" }}>
-            {description}
+    <div className={`flex items-center justify-between gap-4 ${disabled ? "opacity-60" : ""}`}>
+      <span className="flex items-start gap-1 min-w-0">
+        <label htmlFor={id} className={disabled ? "" : "cursor-pointer"}>
+          <span className="text-sm block" style={{ color: "var(--dash-text)" }}>
+            {label}
           </span>
-        )}
+          {description && (
+            <span className="text-xs block mt-0.5" style={{ color: "var(--dash-text-subtle)" }}>
+              {description}
+            </span>
+          )}
+        </label>
+        {tip && <InfoTip id={tip} size={13} />}
       </span>
-      <span className="relative inline-flex items-center shrink-0">
+      <label htmlFor={id} className={`relative inline-flex items-center shrink-0 ${disabled ? "" : "cursor-pointer"}`}>
         <input
           id={id}
           type="checkbox"
@@ -56,7 +62,7 @@ export default function Switch({ checked, onChange, label, description, disabled
             style={{ transform: checked ? "translateX(20px)" : "translateX(0)" }}
           />
         </span>
-      </span>
-    </label>
+      </label>
+    </div>
   );
 }

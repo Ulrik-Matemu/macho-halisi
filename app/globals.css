@@ -506,6 +506,56 @@ body {
   animation: dash-fade-in 200ms ease-out both;
 }
 
+/* In-dashboard help (components/dashboard/help): the tour spotlight ring
+   and the pulsing "new feature" beacons. Both are neutralised by the
+   global prefers-reduced-motion block below. */
+[data-app="dashboard"] .dash-tour-ring {
+  box-shadow:
+    0 0 0 2px var(--dash-accent),
+    0 0 0 6px color-mix(in srgb, var(--dash-accent) 25%, transparent);
+  transition:
+    top 180ms ease,
+    left 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+@keyframes dash-beacon-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  80%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+[data-app="dashboard"] .dash-beacon-ring {
+  background: var(--dash-accent);
+  animation: dash-beacon-pulse 1.8s ease-out infinite;
+}
+@keyframes dash-beacon-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+[data-app="dashboard"] .dash-beacon-dot {
+  animation: dash-beacon-blink 1.4s ease-in-out infinite;
+}
+@keyframes dash-help-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+[data-app="dashboard"] .dash-help-panel {
+  animation: dash-help-slide-in 200ms ease-out both;
+}
+
 /* Reduced motion: neutralize every animation/transition duration in one
    place rather than hunting down each `animate-*`/`transition-*` class
    individually. Scoped to the OS preference, so it only ever affects users

@@ -34,16 +34,18 @@ import ExtrasTab from "@/components/dashboard/accommodations/ExtrasTab";
 import AmenitiesTab from "@/components/dashboard/accommodations/AmenitiesTab";
 import GalleryTab from "@/components/dashboard/accommodations/GalleryTab";
 import PublishChangesModal from "@/components/dashboard/accommodations/PublishChangesModal";
+import { anchor, type TourTarget } from "@/lib/dashboard/help/targets";
+import InfoTip from "@/components/dashboard/help/InfoTip";
 
 type TabKey = "details" | "amenities" | "spaces" | "extras" | "gallery";
 type SaveStatus = "saved" | "unsaved" | "saving" | "error";
 
-const TABS: { key: TabKey; label: string; icon: typeof Hotel; count?: (d: AccommodationDetail) => number }[] = [
-  { key: "details", label: "Details", icon: Hotel },
-  { key: "amenities", label: "Description & amenities", icon: FileText, count: (d) => d.amenities?.length || 0 },
-  { key: "spaces", label: "Rooms & spaces", icon: BedDouble, count: (d) => d.spaces?.length || 0 },
-  { key: "extras", label: "Activities & nearby", icon: Compass, count: (d) => (d.activities?.length || 0) + (d.nearbyPlaces?.length || 0) },
-  { key: "gallery", label: "Gallery", icon: ImageIcon, count: (d) => d.images?.length || 0 },
+const TABS: { key: TabKey; label: string; icon: typeof Hotel; tour: TourTarget; count?: (d: AccommodationDetail) => number }[] = [
+  { key: "details", label: "Details", icon: Hotel, tour: "accommodation-tab-details" },
+  { key: "amenities", label: "Description & amenities", icon: FileText, tour: "accommodation-tab-amenities", count: (d) => d.amenities?.length || 0 },
+  { key: "spaces", label: "Rooms & spaces", icon: BedDouble, tour: "accommodation-tab-spaces", count: (d) => d.spaces?.length || 0 },
+  { key: "extras", label: "Activities & nearby", icon: Compass, tour: "accommodation-tab-extras", count: (d) => (d.activities?.length || 0) + (d.nearbyPlaces?.length || 0) },
+  { key: "gallery", label: "Gallery", icon: ImageIcon, tour: "accommodation-tab-gallery", count: (d) => d.images?.length || 0 },
 ];
 
 export default function AccommodationEditorPage() {
@@ -409,7 +411,7 @@ export default function AccommodationEditorPage() {
             <Link href="/dashboard/accommodations" className="dash-focusable p-2 rounded-md shrink-0" style={{ color: "var(--dash-text-subtle)" }} aria-label="Return to accommodations list">
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div className="min-w-0">
+            <div className="min-w-0" {...anchor("editor-title")}>
               <div className="flex items-center gap-2.5 min-w-0">
                 <h1 className="font-serif-luxury text-base sm:text-lg truncate" style={{ color: "var(--dash-text)" }}>
                   {formState.name || "Untitled accommodation"}
@@ -425,13 +427,14 @@ export default function AccommodationEditorPage() {
 
           <div className="flex items-center gap-3 shrink-0 flex-wrap justify-end">
             {isViewer && (
-              <span className="dash-badge dash-badge--neutral">
+              <span className="dash-badge dash-badge--neutral" {...anchor("editor-view-only")}>
                 <Eye className="w-3.5 h-3.5" />
                 View only
               </span>
             )}
 
             {!isViewer && (
+              <div className="flex items-center gap-0.5" {...anchor("editor-save-status")}>
               <div role="status" aria-live="polite" aria-atomic="true" className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs" style={{ background: "var(--dash-surface-2)", border: "1px solid var(--dash-border)" }}>
                 {saveStatus === "saving" && (
                   <span className="flex items-center gap-1.5" style={{ color: "var(--dash-accent)" }}>
@@ -458,6 +461,8 @@ export default function AccommodationEditorPage() {
                   </button>
                 )}
               </div>
+              <InfoTip id="save-status" />
+              </div>
             )}
 
             {!isViewer && (formState.status === "DRAFT" || formState.status === "IN_REVIEW") && (
@@ -467,6 +472,7 @@ export default function AccommodationEditorPage() {
                 </label>
                 <select
                   id="accommodation-status-select"
+                {...anchor("editor-status-select")}
                   value={formState.status}
                   onChange={(e) => handleFieldChange({ status: e.target.value as ItineraryStatus }, true)}
                   className="dash-focusable rounded-md px-3 py-2 text-sm cursor-pointer"
@@ -475,6 +481,9 @@ export default function AccommodationEditorPage() {
                   <option value="DRAFT">Status: Draft</option>
                   <option value="IN_REVIEW">Status: Ready for review</option>
                 </select>
+                <span className="-ml-2.5">
+                  <InfoTip id="status-select" />
+                </span>
               </>
             )}
 
@@ -483,6 +492,7 @@ export default function AccommodationEditorPage() {
                 variant="primary"
                 size="sm"
                 icon={<Sparkles className="w-3.5 h-3.5" />}
+                {...anchor("editor-publish")}
                 onClick={() => {
                   setActionError(null);
                   setShowPublishModal(true);
@@ -497,6 +507,7 @@ export default function AccommodationEditorPage() {
                 variant="secondary"
                 size="sm"
                 icon={<Archive className="w-3.5 h-3.5" />}
+                {...anchor("editor-archive")}
                 onClick={() => {
                   setActionError(null);
                   setShowArchiveModal(true);
@@ -524,6 +535,7 @@ export default function AccommodationEditorPage() {
         {formState.status === "PUBLISHED" && hasPendingChanges && (
           <div
             className="mt-4 px-4 py-3 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            {...anchor("editor-pending-banner")}
             style={{ background: "var(--dash-accent-soft)", border: "1px solid var(--dash-accent-soft-border)" }}
           >
             <span className="text-sm flex items-center gap-2" style={{ color: "var(--dash-accent)" }}>
@@ -543,7 +555,7 @@ export default function AccommodationEditorPage() {
           </div>
         )}
 
-        <div role="tablist" aria-label="Accommodation sections" className="mt-4 pt-3 flex items-center gap-1 flex-wrap" style={{ borderTop: "1px solid var(--dash-border)" }}>
+        <div role="tablist" aria-label="Accommodation sections" className="mt-4 pt-3 flex items-center gap-1 flex-wrap" style={{ borderTop: "1px solid var(--dash-border)" }} {...anchor("editor-tabs")}>
           {TABS.map((tab, index) => {
             const active = activeTab === tab.key;
             const Icon = tab.icon;
@@ -558,6 +570,7 @@ export default function AccommodationEditorPage() {
                 id={`${tabsId}-tab-${tab.key}`}
                 aria-selected={active}
                 aria-controls={`${tabsId}-panel-${tab.key}`}
+                {...anchor(tab.tour)}
                 tabIndex={active ? 0 : -1}
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
                 onClick={() => setActiveTab(tab.key)}

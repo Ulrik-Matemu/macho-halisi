@@ -11,6 +11,7 @@ import Field, { inputClass, inputStyle } from "@/components/dashboard/ui/Field";
 import { InlineMessage } from "@/components/dashboard/ui/Toast";
 import { SkeletonRows } from "@/components/dashboard/ui/Skeleton";
 import EmptyState from "@/components/dashboard/ui/EmptyState";
+import { anchor } from "@/lib/dashboard/help/targets";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -119,7 +120,7 @@ export default function DestinationsCatalogPage() {
         description="Set the map pin and story blurb for each destination. These coordinates power the interactive journey map on published itineraries — any day without its own pin falls back to its destination's coordinates here."
       />
 
-      <div className="relative max-w-sm">
+      <div className="relative max-w-sm" {...anchor("destinations-search")}>
         <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "var(--dash-text-subtle)" }} />
         <input
           type="text"
@@ -145,7 +146,7 @@ export default function DestinationsCatalogPage() {
             const state = saveState[dest.id] ?? "idle";
             if (!draft) return null;
             return (
-              <div key={dest.id} className="p-4 sm:p-5 rounded-lg space-y-3.5" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }}>
+              <div key={dest.id} className="p-4 sm:p-5 rounded-lg space-y-3.5" style={{ background: "var(--dash-surface-1)", border: "1px solid var(--dash-border)" }} {...anchor("destinations-card")}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="dash-subtitle" style={{ color: "var(--dash-text)" }}>
                     {dest.name}
@@ -156,6 +157,7 @@ export default function DestinationsCatalogPage() {
                       size="sm"
                       loading={state === "saving"}
                       icon={state === "saved" ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+                      {...anchor("destinations-save")}
                       onClick={() => handleSave(dest.id)}
                     >
                       {state === "saved" ? "Saved" : "Save"}
@@ -168,6 +170,7 @@ export default function DestinationsCatalogPage() {
                     <button
                       type="button"
                       onClick={() => setPickerForId(dest.id)}
+                      {...anchor("destinations-pick-map")}
                       className="dash-focusable text-xs hover:underline rounded flex items-center gap-1"
                       style={{ color: "var(--dash-accent)" }}
                     >
@@ -177,7 +180,7 @@ export default function DestinationsCatalogPage() {
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Latitude">
+                  <Field label="Latitude" tip="destination-coordinates">
                     {({ id }) => (
                       <input
                         id={id}
@@ -209,7 +212,7 @@ export default function DestinationsCatalogPage() {
                   </Field>
                 </div>
 
-                <Field label="Map popup blurb">
+                <Field label="Map popup blurb" tip="destination-blurb" tourId="destinations-blurb">
                   {({ id }) => (
                     <input
                       id={id}

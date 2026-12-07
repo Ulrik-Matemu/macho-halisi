@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, ChevronRight } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/dashboard/nav";
+import { anchor } from "@/lib/dashboard/help/targets";
+import HelpButton from "@/components/dashboard/help/HelpButton";
 
 interface Crumb {
   label: string;
@@ -60,13 +62,14 @@ export default function TopBar({ onOpenMobileNav, trailingLabel }: TopBarProps) 
         type="button"
         onClick={onOpenMobileNav}
         aria-label="Open navigation"
+        {...anchor("topbar-menu")}
         className="dash-focusable lg:hidden p-2 -ml-2 rounded-md shrink-0"
         style={{ color: "var(--dash-text-muted)" }}
       >
         <Menu className="w-5 h-5" />
       </button>
 
-      <nav aria-label="Breadcrumb" className="min-w-0 overflow-hidden">
+      <nav aria-label="Breadcrumb" className="min-w-0 overflow-hidden" {...anchor("topbar-breadcrumbs")}>
         <ol className="flex items-center gap-1.5 text-sm truncate">
           {crumbs.map((crumb, idx) => (
             <li key={idx} className="flex items-center gap-1.5 min-w-0">
@@ -84,6 +87,8 @@ export default function TopBar({ onOpenMobileNav, trailingLabel }: TopBarProps) 
           ))}
         </ol>
       </nav>
+
+      <HelpButton />
     </div>
   );
 }
